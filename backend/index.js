@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import db from './date/db.js';
+import { conectarArduino, enviarParaArduino, enviarPerguntaParaArduino, getUltimaResposta, limparUltimaResposta } from './ArduinoService.js';
 
 const app = express();
 
@@ -8,10 +9,13 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+conectarArduino();
+
 const PERFIS = {
     PROFESSOR: 1,
     ALUNO: 2
 };
+
 const somenteProfessor = (req, res, next) => {
 
     const idProfessorRaw =
@@ -63,6 +67,7 @@ const somenteProfessor = (req, res, next) => {
         next();
     });
 };
+
 app.post('/login', (req, res) => {
 
     const { email } = req.body;
@@ -100,6 +105,7 @@ app.post('/login', (req, res) => {
         });
     });
 });
+
 app.get('/turmas-professor/:idProfessor',
     somenteProfessor,
     (req, res) => {
@@ -133,6 +139,7 @@ app.get('/turmas-professor/:idProfessor',
         });
     }
 );
+
 app.get('/containers/professor/:idProfessor',
     somenteProfessor,
     (req, res) => {
@@ -165,6 +172,7 @@ app.get('/containers/professor/:idProfessor',
         });
     }
 );
+
 app.post('/containers',
     somenteProfessor,
     (req, res) => {
@@ -218,6 +226,7 @@ app.post('/containers',
         );
     }
 );
+
 app.put('/containers/:idContainer',
     somenteProfessor,
     (req, res) => {
@@ -264,6 +273,7 @@ app.put('/containers/:idContainer',
         );
     }
 );
+
 app.get('/aluno/:idAluno/notificacoes',
     (req, res) => {
 
@@ -336,6 +346,7 @@ app.get('/aluno/:idAluno/notificacoes',
         );
     }
 );
+
 app.get('/aluno/:idAluno/quizzes', (req, res) => {
 
     const idAluno =
@@ -392,6 +403,7 @@ app.get('/aluno/:idAluno/quizzes', (req, res) => {
         }
     );
 });
+
 app.get('/aluno/:idAluno/historico',
     (req, res) => {
 
@@ -450,6 +462,7 @@ app.get('/aluno/:idAluno/historico',
         );
     }
 );
+
 app.get('/aluno/:idAluno/dashboard', (req, res) => {
 
     const idAluno =
@@ -494,6 +507,7 @@ app.get('/aluno/:idAluno/dashboard', (req, res) => {
         }
     );
 });
+
 app.get('/containers/:idContainer/perguntas',
     (req, res) => {
 
@@ -558,6 +572,7 @@ app.get('/containers/:idContainer/perguntas',
         });
     }
 );
+
 app.post('/criar-quiz',
     somenteProfessor,
     async (req, res) => {
@@ -737,6 +752,7 @@ app.post('/criar-quiz',
         }
     }
 );
+
 app.get('/quiz/:id', (req, res) => {
 
     const idQuiz = req.params.id;
@@ -871,6 +887,7 @@ app.get('/quiz/:id', (req, res) => {
         );
     });
 });
+
 app.put('/perguntas/:idPergunta',
     somenteProfessor,
     (req, res) => {
@@ -999,6 +1016,7 @@ app.put('/perguntas/:idPergunta',
         );
     }
 );
+
 app.post('/perguntas',
     somenteProfessor,
     (req, res) => {
@@ -1091,6 +1109,7 @@ app.post('/perguntas',
         );
     }
 );
+
 app.get('/turma-quizzes/:idTurma',
     (req, res) => {
 
@@ -1144,6 +1163,7 @@ app.get('/turma-quizzes/:idTurma',
         });
     }
 );
+
 app.get('/turma-quiz-detalhes/:idTurma/:idQuiz',
     (req, res) => {
 
@@ -1227,6 +1247,7 @@ app.get('/turma-quiz-detalhes/:idTurma/:idQuiz',
         });
     }
 );
+
 app.get('/alunos/turma/:idTurma',
     (req, res) => {
 
@@ -1314,6 +1335,7 @@ app.get('/alunos/turma/:idTurma',
         });
     }
 );
+
 app.get('/turma-stats/:idTurma',
     (req, res) => {
 
@@ -1399,6 +1421,7 @@ app.get('/turma-stats/:idTurma',
         });
     }
 );
+
 app.get('/turmas', (req, res) => {
 
     const sql = `
@@ -1427,6 +1450,7 @@ app.get('/turmas', (req, res) => {
         res.json(rows || []);
     });
 });
+
 app.post('/registro', (req, res) => {
 
     const {
@@ -1557,6 +1581,7 @@ app.post('/registro', (req, res) => {
         }
     );
 });
+
 app.get('/professor/:idProfessor/notificacoes-pendentes',
     (req, res) => {
 
@@ -1622,6 +1647,7 @@ app.get('/professor/:idProfessor/notificacoes-pendentes',
         );
     }
 );
+
 app.put('/turmas/decidir-solicitacao',
     (req, res) => {
 
@@ -1677,6 +1703,7 @@ app.put('/turmas/decidir-solicitacao',
         );
     }
 );
+
 app.get('/quizzes-professor/:idProfessor',
     somenteProfessor,
     (req, res) => {
@@ -1724,6 +1751,7 @@ app.get('/quizzes-professor/:idProfessor',
         });
     }
 );
+
 app.put('/quiz/:idQuiz',
     somenteProfessor,
     (req, res) => {
@@ -1782,6 +1810,7 @@ app.put('/quiz/:idQuiz',
         );
     }
 );
+
 app.delete('/containers/:idContainer',
     somenteProfessor,
     (req, res) => {
@@ -1863,6 +1892,7 @@ app.delete('/containers/:idContainer',
         });
     }
 );
+
 app.delete('/quiz/:idQuiz',
     somenteProfessor,
     (req, res) => {
@@ -1940,6 +1970,7 @@ app.delete('/quiz/:idQuiz',
         });
     }
 );
+
 app.get('/', (req, res) => {
 
     res.json({
@@ -1947,9 +1978,11 @@ app.get('/', (req, res) => {
         message: "Servidor funcionando!"
     });
 });
+
 app.get('/teste', (req, res) => {
     res.send("Servidor OK");
 });
+
 app.post('/resultados', (req, res) => {
 
     const {
@@ -1977,7 +2010,7 @@ app.post('/resultados', (req, res) => {
             notaFinal,
             acertos
         ],
-        function(err) {
+        function (err) {
 
             if (err) {
 
@@ -1999,6 +2032,106 @@ app.post('/resultados', (req, res) => {
         }
     );
 });
+
+// =====================================
+// Arduino
+// =====================================
+
+// teste simples
+app.post(
+    '/arduino/teste',
+    async (req, res) => {
+
+        try {
+
+            await enviarParaArduino(
+                'OLA ALUNO'
+            );
+
+            res.json({
+                sucesso: true
+            });
+
+        } catch (erro) {
+
+            res.status(500).json({
+                erro: erro.message
+            });
+        }
+    }
+);
+
+// recebe pergunta do quiz
+app.post(
+    '/arduino/pergunta',
+    async (req, res) => {
+
+        try {
+
+            await enviarPerguntaParaArduino(
+                req.body
+            );
+
+            res.json({
+                sucesso: true
+            });
+
+        } catch (erro) {
+
+            res.status(500).json({
+                erro: erro.message
+            });
+        }
+    }
+);
+
+// finaliza quiz
+app.post(
+    '/arduino/fim',
+    async (req, res) => {
+
+        try {
+
+            await enviarParaArduino(
+                'FIM_QUIZ'
+            );
+
+            res.json({
+                sucesso: true
+            });
+
+        } catch (erro) {
+
+            res.status(500).json({
+                erro: erro.message
+            });
+        }
+    }
+);
+
+app.get(
+    '/arduino/resposta',
+    (req, res) => {
+
+        res.json({
+            resposta:
+                getUltimaResposta()
+        });
+    }
+);
+
+// 👇 NOVA ROTA ADICIONADA AQUI 👇
+app.post(
+    '/arduino/limpar-resposta',
+    (req, res) => {
+        limparUltimaResposta();
+        res.json({ sucesso: true });
+    }
+);
+
+// =====================================
+// Fim Arduino
+// =====================================
 const PORT = 3001;
 app.listen(PORT, () => {
 
